@@ -50,8 +50,8 @@ namespace CozyFishing.EditorTools
         {
             PlayerSettings.productName = "Riverlight";
             PlayerSettings.companyName = "CozyFishing";
-            PlayerSettings.bundleVersion = "1.0.0";
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.bundleVersion = "1.0.1";
+            PlayerSettings.Android.bundleVersionCode = 3;
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.cozyfishing.riverlight");
             ConfigureUploadSigning();
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);

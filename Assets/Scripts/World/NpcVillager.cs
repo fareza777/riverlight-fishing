@@ -15,6 +15,7 @@ namespace CozyFishing.World
         static readonly int WalkingId = Animator.StringToHash("Walking");
         static readonly int TalkingId = Animator.StringToHash("Talking");
         static readonly int WaveId = Animator.StringToHash("Wave");
+        static readonly RaycastHit[] GroundHits = new RaycastHit[8];
 
         [SerializeField] string npcId = "wati";
         [SerializeField] string displayName = "Martha";
@@ -111,9 +112,26 @@ namespace CozyFishing.World
             animator.SetBool(WalkingId, true);
             Vector3 step = to.normalized * walkSpeed * dt;
             Vector3 pos = transform.position + step;
-            if (Physics.Raycast(pos + Vector3.up * 2f, Vector3.down, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore)) pos.y = hit.point.y;
+            pos.y = GroundY(pos);
             transform.position = pos;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 180f * dt);
+        }
+
+        float GroundY(Vector3 position)
+        {
+            // The cast starts above the head, so it hits our own capsule first; skip it or the
+            // villager snaps to its own top every frame and climbs into the sky.
+            int count = Physics.RaycastNonAlloc(position + Vector3.up * 2f, Vector3.down, GroundHits, 5f, ~0, QueryTriggerInteraction.Ignore);
+            float y = position.y;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = GroundHits[i];
+                if (hit.collider.transform.IsChildOf(transform) || hit.distance >= nearest) continue;
+                nearest = hit.distance;
+                y = hit.point.y;
+            }
+            return y;
         }
 
         /// <summary>Sitters: the rod bobs gently, the float rides the water, and every so often a fish is landed.</summary>

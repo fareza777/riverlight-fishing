@@ -417,9 +417,12 @@ namespace CozyFishing.EditorTools
             }
             var trade = new GameObject("MerchantStall", typeof(Interaction.MerchantStall)).transform;
             trade.SetParent(visit, false);
-            trade.position = new Vector3(b.center.x, b.min.y, b.center.z) + rot * Vector3.forward * (Mathf.Max(b.extents.x, b.extents.z) * 0.6f + 0.6f);
+            Vector3 cartFront = new Vector3(b.center.x, b.min.y, b.center.z) + rot * Vector3.forward * (Mathf.Max(b.extents.x, b.extents.z) * 0.6f + 0.6f);
+            // Players walk up to Felix, not to the middle of the cart: centre the trade point on him (between him and the
+            // cart front) with a reach that covers every side of him, or approaching from behind never showed "Trade".
+            trade.position = felix != null ? Vector3.Lerp(felix.transform.position, cartFront, 0.35f) : cartFront;
             trade.GetComponent<Interaction.MerchantStall>().EditorSetup(felix);
-            SetFloat(trade.GetComponent<Interaction.MerchantStall>(), "radius", 2.6f);
+            SetFloat(trade.GetComponent<Interaction.MerchantStall>(), "radius", 3.2f);
             manager.gameObject.AddComponent<TravelingMerchant>().EditorSetup(visit.gameObject);
         }
 
